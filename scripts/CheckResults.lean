@@ -136,5 +136,66 @@ example (A : unitary (E →L[ℂ] E)) (s₀ : PureState E)
     C.referencePhases = ℓ ∧ C.ancillaPhases = ℓ :=
   FixedPoint.QueryAlgorithm.selected_spec A s₀ hP hlam₀ hδ hδ1 hinput
 
+-- Physical pure-state ray equivalence coincides with equality of rank-one density
+-- projections |ψ⟩⟨ψ|, identifying P14 and P24 outputs as the same physical state.
+example (ψ φ : PureState E) :
+    (∃ z : ℂ, ‖z‖ = 1 ∧ (ψ : E) = z • (φ : E)) ↔ ψ.projection = φ.projection :=
+  PureState.phaseEquiv_iff_projection_eq
+
+example (s : PureState E) {P : E →L[ℂ] E} (hP : IsStarProjection P)
+    (ℓ : ℕ) (γ : ℝ) :
+    (FixedPoint.ExplicitPhases.p14Search s hP ℓ γ).projection =
+      (FixedPoint.ExplicitPhases.search s hP ℓ γ).projection :=
+  FixedPoint.ExplicitPhases.p14Search_projection_eq s hP ℓ γ
+
+-- Recursive π/3 search compiled into the shared bit-flip oracle syntax and interpreter.
+example (U : unitary (E →L[ℂ] E)) (s : PureState E)
+    {P : E →L[ℂ] E} (hP : IsStarProjection P) (k : ℕ) :
+    let C := PiOverThree.querySearchConstruction k
+    let v := (FixedPoint.QueryConstruction.interpret U s hP C :
+      Ancilla.Space E →L[ℂ] Ancilla.Space E) (Ancilla.embed (s : E))
+    v = Ancilla.embed ((PiOverThree.searchRecursion U s hP k : E →L[ℂ] E) (s : E)) ∧
+    ‖v‖ = 1 ∧ v.snd = 0 ∧
+    failureWeight (Ancilla.lift P) v =
+      failureWeight P ((U : E →L[ℂ] E) (s : E)) ^ ((3 : ℕ) ^ k) ∧
+    failureWeight (Ancilla.lift P) v =
+      failureWeight P ((U : E →L[ℂ] E) (s : E)) ^ (C.queries + 1) ∧
+    successWeight (Ancilla.lift P) v =
+      1 - failureWeight P ((U : E →L[ℂ] E) (s : E)) ^ ((3 : ℕ) ^ k) ∧
+    C.queries = (3 : ℕ) ^ k - 1 ∧
+    C.prepareCalls = ((3 : ℕ) ^ k + 1) / 2 ∧
+    C.unprepareCalls = ((3 : ℕ) ^ k - 1) / 2 ∧
+    C.prepareCalls + C.unprepareCalls = (3 : ℕ) ^ k ∧
+    C.referencePhases = ((3 : ℕ) ^ k - 1) / 2 ∧
+    C.ancillaPhases = ((3 : ℕ) ^ k - 1) / 2 :=
+  PiOverThree.querySearchConstruction_spec U s hP k
+
+-- Finite Boolean database search: orthogonal marked projection, |M|/|ι| uniform
+-- Born probability, and reversible |x, b⟩ ↦ |x, b ⊕ f(x)⟩ bit-flip oracle semantics.
+example {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    (f : ι → Bool) (x : ι) (b : Bool) :
+    IsStarProjection (FiniteSearch.markedProjection f) ∧
+    successWeight (FiniteSearch.markedProjection f)
+      (FiniteSearch.uniformState ι : FiniteSearch.Space ι) =
+        (FiniteSearch.markedCount f : ℝ) / (Fintype.card ι : ℝ) ∧
+    (FixedPoint.Oracle.bitFlip (FiniteSearch.isStarProjection_markedProjection f) :
+      Ancilla.Space (FiniteSearch.Space ι) →L[ℂ] Ancilla.Space (FiniteSearch.Space ι))
+        (FiniteSearch.oracleBasis x b) =
+      FiniteSearch.oracleBasis x (Bool.xor b (f x)) :=
+  ⟨FiniteSearch.isStarProjection_markedProjection f,
+    FiniteSearch.uniformState_successWeight f,
+    FiniteSearch.bitFlip_oracleBasis f x b⟩
+
+-- Quantitative query separation in the shared bit-flip oracle model.
+example (A : unitary (E →L[ℂ] E)) (s₀ : PureState E)
+    {P : E →L[ℂ] E} (hP : IsStarProjection P)
+    (hinit : successWeight P ((A : E →L[ℂ] E) (s₀ : E)) = (1 / 10000 : ℝ)) :
+    (FixedPoint.QueryAlgorithm.selectedConstruction (1 / 10000) (1 / 2)).queries ≤ 140 ∧
+    failureWeight (Ancilla.lift P)
+      (FixedPoint.QueryAlgorithm.selectedRun A s₀ hP (1 / 10000) (1 / 2)) ≤ (1 / 4 : ℝ) ∧
+    (PiOverThree.querySearchConstruction 8).queries = 6560 ∧
+    (1 / 4 : ℝ) < failureWeight (Ancilla.lift P) (PiOverThree.queryRun A s₀ hP 8) :=
+  Examples.unified_bitOracle_scaling_separation A s₀ hP hinit
+
 end
 end QFixLean.ResultChecks

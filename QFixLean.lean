@@ -1,7 +1,9 @@
 module  -- shake: keep-all --deprecated_module: ignore
 
 public import QFixLean.Basic.Ancilla
+public import QFixLean.Basic.FiniteSearch
 public import QFixLean.Basic.Phase
+public import QFixLean.Basic.PhaseEquiv
 public import QFixLean.Basic.PhaseFactor
 public import QFixLean.Basic.PhaseRotation
 public import QFixLean.Basic.Probability
@@ -15,6 +17,7 @@ public import QFixLean.Examples.FixedPointCorrectness
 public import QFixLean.Examples.FixedPointRecurrence
 public import QFixLean.Examples.FixedPointReduction
 public import QFixLean.Examples.FixedPointResources
+public import QFixLean.Examples.GroverComparison
 public import QFixLean.Examples.LineTilings
 public import QFixLean.Examples.Measurement
 public import QFixLean.Examples.Oracle
@@ -39,10 +42,12 @@ public import QFixLean.FixedPoint.Parameters
 public import QFixLean.FixedPoint.PhaseBoundary
 public import QFixLean.FixedPoint.PhaseConventions
 public import QFixLean.FixedPoint.PhaseSequence
+public import QFixLean.FixedPoint.PhysicalState
 public import QFixLean.FixedPoint.Preparation
 public import QFixLean.FixedPoint.Reduction
 public import QFixLean.FixedPoint.Resources
 public import QFixLean.FixedPoint.TwoDimensional
+public import QFixLean.PiOverThree.BitOracle
 public import QFixLean.PiOverThree.Boundary
 public import QFixLean.PiOverThree.Construction
 public import QFixLean.PiOverThree.Convergence
